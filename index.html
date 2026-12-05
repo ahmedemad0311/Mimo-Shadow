@@ -1,0 +1,94 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mimo Shadow | الظل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://ahmedemad0311.github.io/Mimo-Assets/mimo-intro.js"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box}
+:root{--ac:#ff4757;--ac2:#e11d2e;--bg:#0b0b0d;--card:#151518;--line:#26262b;--mut:#9aa0a6}
+body{background:radial-gradient(circle at 20% 0%,#1c0a0e,#0b0b0d 55%);color:#fff;font-family:Cairo,system-ui,Tahoma,sans-serif;min-height:100vh;overflow-x:hidden}
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background:#0b0b0dcc;border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font-weight:900;color:var(--ac)}
+.back{color:#cfd3d7;text-decoration:none;font-size:.85rem;border:1px solid var(--line);padding:6px 12px;border-radius:999px;transition:.2s}
+.back:hover{border-color:var(--ac);color:#fff}
+main{padding-bottom:40px}
+h1{font-size:clamp(1.25rem,5vw,1.9rem);margin:18px 0 4px}
+.sub{color:var(--mut);font-size:.88rem;margin-bottom:14px;line-height:1.7}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 10px 30px #0006}
+canvas{display:block;width:100%;height:auto;border-radius:14px;background:#08080a;touch-action:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-family:inherit;font-weight:700;cursor:pointer;transition:.2s;font-size:.88rem;white-space:nowrap}
+.btn:hover{background:#ff5f6d}
+.btn.ghost{background:#1d1d22;border:1px solid var(--line);color:#e9e9e9}
+.btn:active{transform:scale(.96)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:.85rem;color:var(--mut)}
+input[type=range]{accent-color:var(--ac);width:120px}
+.chip{width:26px;height:26px;border-radius:50%;border:2px solid #fff3;cursor:pointer}
+.chip.on{border-color:#fff;transform:scale(1.1)}
+.msg{font-size:.82rem;color:#ffb4bb;min-height:18px;margin-top:6px}
+.foot{text-align:center;color:#5b5f66;font-size:.75rem;padding:18px 0}
+
+#cv{aspect-ratio:1/1;background:radial-gradient(circle at 50% 40%,#141018,#07070a 70%)}
+@media(min-width:760px){#cv{aspect-ratio:16/9}}
+</style></head><body>
+<div class="nav"><div class="wrap"><div class="logo">🌑 Mimo Shadow</div><a class="back" href="https://ahmedemad0311.github.io/Ahmed-Qunana-Portfolio/">← البورتفوليو</a></div></div>
+<main class="wrap">
+<h1>الظل 🌑</h1>
+<p class="sub">في كائن ظل عايش في الصفحة، بيتبع إيدك بتأخير وبيردّد حركتك. جرّب الأوضاع التلاتة وشوف الفرق.</p>
+<div class="panel">
+<canvas id="cv"></canvas>
+<div class="row" style="justify-content:space-between"><span id="mode">الوضع: ظل واحد</span><span id="hint">حرّك الماوس أو إيدك</span></div>
+</div>
+<div class="row" id="cols">
+<i class="chip on" style="background:#ff4757" data-c="#ff4757"></i>
+<i class="chip" style="background:#7c3aed" data-c="#7c3aed"></i>
+<i class="chip" style="background:#22d3ee" data-c="#22d3ee"></i>
+<i class="chip" style="background:#f59e0b" data-c="#f59e0b"></i>
+<i class="chip" style="background:#e5e7eb" data-c="#e5e7eb"></i>
+</div>
+<div class="tools">
+<button class="btn" id="modeb">🔀 بدّل الوضع</button>
+<button class="btn ghost" id="shk">💥 رجّع الظل</button>
+<button class="btn ghost" id="png">💾 حفظ PNG</button>
+</div>
+<div class="msg" id="msg"></div>
+<div class="foot">Mimo Shadow · كائن واحد بيلاحقك في كل صفحة</div>
+</main>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+let W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1);
+function fit(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0)}
+let mode=0,col='#ff4757',target={x:0,y:0},moved=false;
+let body={x:0,y:0,vx:0,vy:0},ghosts=[],trail=[];
+const NAMES=['ظل واحد','أشباح','ذيل'];
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');col=c.dataset.c});
+function pos(e){const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointermove',e=>{const p=pos(e);target=p;moved=true;$('hint').textContent='بيتبعك 👀'});
+cv.addEventListener('pointerdown',e=>{const p=pos(e);target=p;moved=true;for(let i=0;i<3;i++)trail.push({x:p.x,y:p.y,t:performance.now()})});
+$('modeb').onclick=()=>{mode=(mode+1)%3;$('mode').textContent='الوضع: '+NAMES[mode];ghosts=[];trail=[]};
+$('shk').onclick=()=>{body.vx=(Math.random()-.5)*26;body.vy=(Math.random()-.5)*26};
+$('png').onclick=()=>{const a=document.createElement('a');a.download='mimo-shadow.png';a.href=cv.toDataURL('image/png');a.click()};
+function blob(x,y,r,alpha){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col+'ee');gr.addColorStop(.55,col+'55');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function loop(t){
+ g.clearRect(0,0,W,H);
+ if(!moved){const cx=W/2,cy=H/2;target={x:cx+Math.cos(t/900)*W*0.28,y:cy+Math.sin(t/700)*H*0.22}}
+ // spring follow
+ body.vx+=(target.x-body.x)*0.06;body.vy+=(target.y-body.y)*0.06;
+ body.vx*=0.86;body.vy*=0.86;body.x+=body.vx;body.y+=body.vy;
+ const R=Math.min(W,H)*0.18;body.x=Math.max(R,Math.min(W-R,body.x));body.y=Math.max(R,Math.min(H-R,body.y));
+ if(mode===0){blob(body.x,body.y,Math.min(W,H)*0.22,.95);blob(body.x,body.y,Math.min(W,H)*0.14,1)}
+ if(mode===1){
+  ghosts.push({x:body.x,y:body.y,r:Math.min(W,H)*0.13,t:performance.now()});
+  ghosts=ghosts.filter(o=>t-o.t<1200);
+  ghosts.forEach((o,i)=>{const k=(t-o.t)/1200;blob(o.x,o.y,o.r*(1+k*0.6),(1-k)*0.5)});
+  blob(body.x,body.y,Math.min(W,H)*0.14,1);
+ }
+ if(mode===2){
+  trail.push({x:body.x,y:body.y,t:performance.now()});
+  trail=trail.filter(o=>t-o.t<700);
+  trail.forEach(o=>{const k=(t-o.t)/700;blob(o.x,o.y,Math.min(W,H)*(0.02+0.05*k),1-k)});
+ }
+ requestAnimationFrame(loop);
+}
+new ResizeObserver(fit).observe(cv);fit();body={x:W/2,y:H/2,vx:0,vy:0};requestAnimationFrame(loop);
+</script></body></html>
